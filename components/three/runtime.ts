@@ -68,6 +68,24 @@ function startScene(
   renderer.toneMapping = NoToneMapping
   renderer.setClearColor(0x000000, 0)
 
+  let disposed = false
+  let failed = false
+  /** Any failure after mount (shader compile, render error) hands back to the poster. */
+  function fail(reason: string, detail?: unknown): void {
+    if (failed || disposed) return
+    failed = true
+    active = false
+    if (frame !== 0) cancelAnimationFrame(frame)
+    frame = 0
+    console.error(`[PATRON 3D] ${reason}`, detail ?? '')
+    onContextLost()
+  }
+  // Some mobile GPUs reject a shader the desktop accepts; three only logs that and renders nothing.
+  renderer.debug.onShaderError = (gl, program, vertexShader, fragmentShader) => {
+    const log = [gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertexShader), gl.getShaderInfoLog(fragmentShader)].filter(Boolean).join(' | ')
+    fail('shader failed to compile', log)
+  }
+
   const scene = new Scene()
   const camera = new PerspectiveCamera(cameraOptions.fov ?? 35, 1, cameraOptions.near ?? 0.5, cameraOptions.far ?? 300)
   const hemisphere = new HemisphereLight(LIGHTING.ambient.sky, LIGHTING.ambient.ground, LIGHTING.ambient.intensity)
@@ -87,7 +105,6 @@ function startScene(
   let elapsed = 0
   let lastProgress = Number.NaN
   let readySent = false
-  let disposed = false
 
   // DPR governor: drop to 1 when slow, back up when there is headroom; max 3 flips.
   const governor = { frames: 0, time: 0, slow: 0, fast: 0, flips: 0 }
@@ -146,20 +163,26 @@ function startScene(
     lastTime = now
     elapsed += delta
 
-    const current = progress.current
-    const progressChanged = current !== lastProgress
-    lastProgress = current
-    const keepGoing = controller.update(current, delta, elapsed)
+    try {
+      const current = progress.current
+      const progressChanged = current !== lastProgress
+      lastProgress = current
+      const keepGoing = controller.update(current, delta, elapsed)
 
-    if ((dirty || progressChanged || keepGoing) && width > 0 && height > 0) {
-      renderer.render(scene, camera)
-      dirty = false
-      govern(delta)
-      if (!readySent) {
-        readySent = true
-        onReady()
+      if ((dirty || progressChanged || keepGoing) && width > 0 && height > 0) {
+        renderer.render(scene, camera)
+        dirty = false
+        govern(delta)
+        if (!readySent && !failed) {
+          readySent = true
+          onReady()
+        }
       }
+    } catch (error) {
+      fail('render failed', error)
+      return
     }
+    if (failed) return
     frame = requestAnimationFrame(tick)
   }
 
@@ -177,7 +200,7 @@ function startScene(
 
   return {
     setActive(next: boolean) {
-      if (disposed || next === active) return
+      if (disposed || failed || next === active) return
       active = next
       if (active) {
         lastTime = 0
