@@ -1,0 +1,688 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #ffffff;
+  --foreground: #172b4d;
+  --card: #ffffff;
+  --card-foreground: #172b4d;
+  --popover: #ffffff;
+  --popover-foreground: #172b4d;
+  --primary: #172b4d;
+  --primary-foreground: #ffffff;
+  --secondary: #ebe7e0;
+  --secondary-foreground: #172b4d;
+  --muted: #ebe7e0;
+  --muted-foreground: #465266;
+  --accent: #ebe7e0;
+  --accent-foreground: #172b4d;
+  --destructive: #b42318;
+  --border: #d9d3c9;
+  --input: #b8afa2;
+  --ring: #172b4d;
+  --navy: #172b4d;
+  --gold: #c9a13b;
+  /* Gold for text on light surfaces: 5:1 on white, 4.6:1 on stone. */
+  --gold-deep: #8a6a1a;
+  --stone: #f5f3ef;
+  --concrete: #5f6b7a;
+  --radius: 0.125rem;
+
+  /* Motion tokens (plan §5); mirrored in lib/motion/tokens.ts. */
+  --duration-micro: 150ms;
+  --duration-ui: 250ms;
+  --duration-reveal: 600ms;
+  --duration-hero: 1100ms;
+  --stagger-lines: 60ms;
+  --stagger-items: 80ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-gold: var(--gold);
+  --color-stone: var(--stone);
+  --color-concrete: var(--concrete);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--gold);
+  }
+}
+
+@layer components {
+  .blueprint-grid {
+    background-image:
+      linear-gradient(to right, rgb(201 161 59 / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(201 161 59 / 0.08) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Archivo width axis for display type (echoes the wide wordmark). */
+  .font-expanded {
+    font-stretch: 125%;
+    /* Last resort for long words in big display sizes on narrow screens. */
+    overflow-wrap: break-word;
+  }
+
+  /* 320–359px phones: a slightly narrower width axis keeps long words
+     ("Construction", "institutions") inside the column. */
+  @media (max-width: 359px) {
+    .font-expanded {
+      font-stretch: 112.5%;
+    }
+  }
+
+  /* Reveal (components/site/reveal.tsx): final state is the default. */
+  /* Clip variants clip their children: a fully clipped target never
+     intersects, so the observed wrapper itself must stay unclipped. */
+  [data-reveal],
+  [data-reveal^='clip'] > * {
+    transition-property: opacity, translate, clip-path;
+    transition-duration: var(--duration-reveal);
+    transition-timing-function: var(--ease-standard);
+  }
+}
+
+/* 404 crane (components/site/crane-illustration.tsx): static, the block hangs over the gap. */
+.crane-load {
+  transform: translateY(-28px);
+}
+
+/* Contact blueprint poster + mobile band: parts fill in by `data-stage` (0…4). */
+.bp-part {
+  opacity: 0.15;
+  transition: opacity var(--duration-ui) var(--ease-standard);
+}
+
+[data-stage='1'] .bp-1,
+[data-stage='2'] :is(.bp-1, .bp-2),
+[data-stage='3'] :is(.bp-1, .bp-2, .bp-3),
+[data-stage='4'] .bp-part {
+  opacity: 1;
+}
+
+/* Hidden start states only when JS runs and motion is welcome. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal='rise']:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  [data-reveal='clip']:not([data-revealed]) > * {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  [data-reveal='clip-left']:not([data-revealed]) > * {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  /* `draw`: line work inside draws itself. SVG paths need pathLength="1". */
+  [data-reveal='draw']:not([data-revealed]) .draw-path {
+    stroke-dashoffset: 1;
+  }
+
+  [data-reveal='draw']:not([data-revealed]) .draw-x {
+    scale: 0 1;
+  }
+
+  [data-reveal='draw']:not([data-revealed]) .draw-y {
+    scale: 1 0;
+  }
+
+  /* Pictograms redraw on hover/focus of their tile (.redraw-on-hover). */
+  .redraw-on-hover:is(:hover, :focus-visible) .draw-path {
+    animation: draw-in 900ms var(--ease-standard);
+  }
+
+  /* Hero (components/site/hero.tsx): runs once on load. */
+  .crane-load {
+    animation: crane-lower 7s var(--ease-standard) infinite alternate;
+  }
+
+  .admin-row-enter {
+    animation: admin-row-enter var(--duration-ui) var(--ease-standard) both;
+    animation-delay: calc(min(var(--i, 0), 5) * 40ms);
+  }
+
+  .lightbox-fade {
+    animation: lightbox-fade var(--duration-ui) var(--ease-standard) both;
+  }
+
+  .page-title > span {
+    animation: hero-line-rise var(--duration-hero) var(--ease-standard) 100ms both;
+  }
+
+  .blueprint-drift {
+    animation: blueprint-drift 30s linear infinite;
+  }
+
+  .hero-line > span {
+    animation: hero-line-rise var(--duration-hero) var(--ease-standard) both;
+    animation-delay: calc(var(--line, 0) * var(--stagger-lines) + 150ms);
+  }
+
+  .hero-settle {
+    animation: hero-settle 1800ms var(--ease-standard) both;
+  }
+
+  .hero-setting-out {
+    transform-origin: left center;
+    animation: hero-setting-out var(--duration-hero) var(--ease-standard) 450ms both;
+  }
+
+  /* Pulses once when its Reveal ancestor enters. */
+  [data-revealed] .pulse-once {
+    animation: pulse-once 900ms var(--ease-standard) 600ms 1 both;
+  }
+}
+
+@keyframes hero-line-rise {
+  from {
+    translate: 0 105%;
+  }
+}
+
+@keyframes crane-lower {
+  0%,
+  12% {
+    transform: translateY(-128px);
+  }
+  88%,
+  100% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes admin-row-enter {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes blueprint-drift {
+  to {
+    translate: 48px 48px;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    scale: 1.06;
+  }
+}
+
+@keyframes hero-setting-out {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes draw-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes pulse-once {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(201 161 59 / 0);
+  }
+  40% {
+    box-shadow: 0 0 0 6px rgb(201 161 59 / 0.45);
+  }
+}
+
+/*
+ * Glow text (components/site/glow-text.tsx). A restrained two-layer gold halo
+ * on the same baseline as the copy, in the body font, two steps larger
+ * (1.25em = base to xl). line-height: 1 keeps the paragraph's line spacing
+ * even though the word is larger. Never inline-block or vertically offset.
+ */
+.glow-text {
+  --glow-color: var(--gold);
+  display: inline;
+  vertical-align: baseline;
+  color: var(--glow-color);
+  font-family: var(--font-sans);
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1;
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--gold) 30%, transparent),
+    0 0 18px color-mix(in srgb, var(--gold) 12%, transparent);
+}
+
+.glow-text[data-surface='light'] {
+  --glow-color: var(--gold-deep);
+}
+
+/* Home build sequence (components/site/build-sequence.tsx). */
+.build-beat {
+  transition: opacity var(--duration-ui) var(--ease-standard);
+}
+
+.build-seq[data-scrubbing] .build-beat:not([data-active]) {
+  opacity: 0.35;
+}
+
+@media (max-width: 767px) {
+  /* Small screens show only the active beat while scrubbing. */
+  .build-seq[data-scrubbing] .build-beat:not([data-active]) {
+    display: none;
+  }
+}
+
+/* Line work used by `draw` reveals; final state (drawn) is the default. */
+.draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1200ms var(--ease-standard);
+  transition-delay: var(--draw-delay, 0ms);
+}
+
+.draw-x,
+.draw-y {
+  transition: scale var(--duration-reveal) var(--ease-standard);
+  transition-delay: var(--draw-delay, 0ms);
+}
+
+.draw-x {
+  transform-origin: left center;
+}
+
+.draw-y {
+  transform-origin: center bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Two-way slide (components/site/slide-through.tsx). The final state is the
+ * default; the hidden states exist only when JS runs and motion is welcome.
+ * Transform and opacity only.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-slide] {
+    --slide-distance: 4rem;
+    transition:
+      opacity 700ms var(--ease-standard) var(--slide-delay, 0ms),
+      translate 800ms var(--ease-standard) var(--slide-delay, 0ms);
+  }
+
+  @media (max-width: 767px) {
+    [data-slide] {
+      --slide-distance: 2.5rem;
+    }
+  }
+
+  [data-slide='reset'] {
+    opacity: 0;
+    translate: calc(var(--slide-dir, -1) * var(--slide-distance)) 0;
+    transition: none;
+  }
+
+  [data-slide='out'] {
+    opacity: 0;
+    translate: calc(var(--slide-dir, -1) * -1 * var(--slide-distance)) 0;
+    transition-delay: 0ms;
+  }
+
+  /* Scroll cue before the pinned build sequence: the dot travels down the track. */
+  .scroll-cue-dot {
+    animation: scroll-cue 1.6s var(--ease-standard) infinite;
+  }
+}
+
+@keyframes scroll-cue {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* Mobile swipers (CSS scroll-snap): no visible scrollbar; the dots show position. */
+.snap-scroller {
+  scrollbar-width: none;
+}
+
+.snap-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Keep-scrolling hint inside the pinned build sequence: fades once scrubbing starts. */
+.build-seq [data-cue] {
+  transition: opacity var(--duration-ui) var(--ease-standard);
+}
+
+.build-seq [data-cue][data-hidden] {
+  opacity: 0;
+}
+
+/*
+ * Full-screen mobile menu (components/site/menu). Final (open) states are
+ * the defaults; start states and the choreography exist only when motion is
+ * welcome. Each animated element has `data-anim` (its motion kind) and
+ * --o / --c / --t (open delay, close delay, duration) from menu-timeline.ts.
+ */
+.pm {
+  --pm-navy: #071f42;
+  --pm-navy-2: #0b2d59;
+  --pm-gold: #d5a333;
+  --pm-gold-bright: #f4bd42;
+}
+
+.pm-backdrop {
+  background: rgb(7 31 66 / 0.6);
+}
+
+.pm-shell {
+  clip-path: circle(160vmax at var(--ox, 100%) var(--oy, 0%));
+  background:
+    radial-gradient(70% 38% at 88% 12%, rgb(244 189 66 / 0.14), transparent 70%),
+    radial-gradient(90% 45% at 0% 55%, rgb(11 45 89 / 0.9), transparent 75%),
+    linear-gradient(180deg, var(--pm-navy) 0%, var(--pm-navy-2) 58%, var(--pm-navy) 100%);
+}
+
+.pm-photo {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
+}
+
+.pm-divider::after {
+  content: '';
+  position: absolute;
+  inset: auto 1.25rem 0 3.75rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(217 222 231 / 0.14), rgb(217 222 231 / 0.02));
+}
+
+.pm-pill-track {
+  transition:
+    translate 480ms var(--ease-standard),
+    opacity 250ms var(--ease-standard);
+}
+
+.pm-pill {
+  background: linear-gradient(100deg, #f4bd42 0%, #e4b03c 45%, #d5a333 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 200 / 0.55),
+    0 8px 24px -10px rgb(244 189 66 / 0.55);
+}
+
+.pm-link :is(.pm-link-icon, .pm-link-label) {
+  transition:
+    color 300ms var(--ease-standard),
+    translate 300ms var(--ease-standard);
+}
+
+.pm-link[data-lit] .pm-link-label {
+  translate: 3px 0;
+}
+
+.pm-link[data-lit] .pm-link-icon {
+  translate: 0 -1px;
+}
+
+.pm-link:active .pm-link-icon {
+  scale: 0.92;
+}
+
+.pm-cta {
+  background: linear-gradient(100deg, #f4bd42 0%, #d5a333 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 200 / 0.6),
+    0 12px 28px -12px rgb(244 189 66 / 0.6);
+  transition:
+    scale 200ms var(--ease-standard),
+    box-shadow 300ms var(--ease-standard);
+}
+
+.pm-cta:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 200 / 0.7),
+    0 16px 32px -12px rgb(244 189 66 / 0.75);
+}
+
+.pm-cta:active {
+  scale: 0.97;
+}
+
+.pm-cta-arrow {
+  transition: translate 250ms var(--ease-standard);
+}
+
+.pm-cta:is(:hover, :focus-visible, :active) .pm-cta-arrow {
+  translate: 4px 0;
+}
+
+.pm-sheen {
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pm [data-anim] {
+    transition-duration: var(--t, 500ms);
+    transition-timing-function: var(--ease-standard);
+    transition-delay: var(--c, 0ms);
+  }
+
+  .pm[data-state='open'] [data-anim] {
+    transition-delay: var(--o, 0ms);
+  }
+
+  .pm[data-state='closing'] [data-anim] {
+    transition-duration: calc(var(--t, 500ms) * 0.5);
+  }
+
+  /* Motion kinds: which properties move. */
+  .pm [data-anim='fade'] {
+    transition-property: opacity;
+  }
+  .pm [data-anim='shell'] {
+    transition-property: clip-path;
+    transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .pm [data-anim='draw'] {
+    stroke-dasharray: 1;
+    transition-property: stroke-dashoffset;
+  }
+  .pm :is([data-anim='rise'], [data-anim='span']) {
+    transform-box: fill-box;
+    transition-property: scale;
+  }
+  .pm [data-anim='rise'] {
+    transform-origin: bottom;
+  }
+  .pm [data-anim='span'] {
+    transform-origin: left;
+  }
+  .pm :is([data-anim='logo'], [data-anim='spin'], [data-anim='item'], [data-anim='lift'], [data-anim='cta']) {
+    transition-property: opacity, translate, scale, rotate;
+  }
+  .pm [data-anim='hat'] {
+    transition-property: opacity, translate, scale;
+    /* A slight overshoot, so the helmet settles like an object set down. */
+    transition-timing-function: cubic-bezier(0.34, 1.32, 0.64, 1);
+  }
+  .pm [data-anim='pill'] {
+    transform-origin: left center;
+    transition-property: opacity, scale;
+  }
+  .pm [data-anim='photo'] {
+    transition-property: clip-path;
+  }
+  .pm [data-anim='zoom'] {
+    transition-property: scale;
+  }
+  .pm [data-anim='line'] {
+    transition-property: translate;
+  }
+
+  /* Start states (entering and closing). */
+  .pm:not([data-state='open']) [data-anim='fade'] {
+    opacity: 0;
+  }
+  .pm:not([data-state='open']) [data-anim='shell'] {
+    clip-path: circle(0px at var(--ox, 100%) var(--oy, 0%));
+  }
+  .pm:not([data-state='open']) [data-anim='draw'] {
+    stroke-dashoffset: 1;
+  }
+  .pm:not([data-state='open']) [data-anim='rise'] {
+    scale: 1 0;
+  }
+  .pm:not([data-state='open']) [data-anim='span'] {
+    scale: 0 1;
+  }
+  .pm:not([data-state='open']) [data-anim='logo'] {
+    opacity: 0;
+    scale: 0.9;
+    translate: 0 6px;
+  }
+  .pm:not([data-state='open']) [data-anim='spin'] {
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.6;
+  }
+  .pm:not([data-state='open']) [data-anim='hat'] {
+    opacity: 0;
+    scale: 0.82;
+    translate: 0 -22px;
+  }
+  .pm:not([data-state='open']) [data-anim='item'] {
+    opacity: 0;
+    translate: -28px 6px;
+  }
+  .pm:not([data-state='open']) [data-anim='pill'] {
+    opacity: 0;
+    scale: 0.15 1;
+  }
+  .pm:not([data-state='open']) [data-anim='photo'] {
+    clip-path: inset(100% 0 0 0);
+  }
+  .pm:not([data-state='open']) [data-anim='zoom'] {
+    scale: 1.14;
+  }
+  .pm:not([data-state='open']) [data-anim='line'] {
+    translate: 0 110%;
+  }
+  .pm:not([data-state='open']) [data-anim='lift'] {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  .pm:not([data-state='open']) [data-anim='cta'] {
+    opacity: 0;
+    translate: 0 16px;
+    scale: 0.96;
+  }
+
+  /* While open: the helmet floats, a sheen crosses it once, one survey line creeps. */
+  .pm[data-state='open'] .pm-float {
+    animation: pm-float 7s ease-in-out 1.8s infinite;
+  }
+  .pm[data-state='open'] .pm-sheen {
+    animation: pm-sheen 1.6s var(--ease-standard) 1.35s both;
+  }
+  .pm[data-state='open'] .pm-march {
+    animation: pm-march 18s linear infinite;
+  }
+}
+
+/* Reduced motion: the menu simply appears and disappears (no reveal, no stagger). */
+@media (prefers-reduced-motion: reduce) {
+  .pm:not([data-state='open']) {
+    opacity: 0;
+  }
+}
+
+@keyframes pm-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes pm-sheen {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 500% 0;
+  }
+}
+
+@keyframes pm-march {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
