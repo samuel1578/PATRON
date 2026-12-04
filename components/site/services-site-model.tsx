@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { GlowText } from '@/components/site/glow-text'
 import { Reveal } from '@/components/site/reveal'
 import { ServiceIcon } from '@/components/site/service-icon'
 import { SceneShell } from '@/components/three/scene-shell'
@@ -101,7 +102,9 @@ export function ServicesSiteModel({ poster }: ServicesSiteModelProps) {
               <Reveal className="flex flex-col gap-4">
                 <h2 className="font-expanded text-3xl font-extrabold tracking-tight text-balance md:text-4xl">{service.title}</h2>
                 <p className="text-lg font-semibold text-navy">{service.summary}</p>
-                <p className="leading-relaxed text-muted-foreground">{service.description}</p>
+                <p className="leading-relaxed text-muted-foreground">
+                  <GlowText text={service.description} highlights={service.emphasis} surface="light" />
+                </p>
               </Reveal>
             </li>
           ))}

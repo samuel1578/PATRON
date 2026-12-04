@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360">
+  <defs>
+    <pattern id="simple-kente-line" width="120" height="80" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#172B4D" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="round">
+        <path d="M0 20H20V0H40V20H60V40H80V20H100V0H120"/>
+        <path d="M0 60H20V80H40V60H60V40H80V60H100V80H120"/>
+        <path d="M20 20L40 40L20 60"/>
+        <path d="M100 20L80 40L100 60"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="900" height="360" fill="url(#simple-kente-line)"/>
+</svg>

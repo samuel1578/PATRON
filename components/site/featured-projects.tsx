@@ -19,7 +19,7 @@ export function FeaturedProjects() {
           <Button
             render={<Link href="/projects" />} nativeButton={false}
             variant="outline"
-            className="h-11 self-start border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
+            className="btn-art-secondary h-11 self-start border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white"
           >
             {copy.linkLabel}
           </Button>

@@ -53,8 +53,18 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
+                    // A pointer click (detail > 0; keyboard Enter is 0) drops focus
+                    // from the link. Otherwise the link keeps focus after the client
+                    // navigation, and Chrome turns on :focus-visible (the outline
+                    // box) at the next key press, e.g. Space or arrows to scroll.
+                    onClick={(event) => {
+                      if (event.detail > 0) event.currentTarget.blur()
+                    }}
                     className={cn(
-                      'text-sm font-semibold underline-offset-8 transition-colors hover:underline hover:decoration-gold hover:decoration-2',
+                      // Active = gold underline only. The outline is for keyboard
+                      // focus alone (:focus-visible), never for :focus or :active.
+                      'rounded-sm font-sketch text-base font-bold tracking-wide underline-offset-8 outline-none transition-colors hover:underline hover:decoration-gold hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-4',
+                      tone === 'dark' ? 'focus-visible:outline-white' : 'focus-visible:outline-navy',
                       tone === 'dark' ? 'text-white' : 'text-navy',
                       isActive && 'underline decoration-gold decoration-2',
                     )}
@@ -80,7 +90,7 @@ export function SiteHeader() {
           </a>
           <Button
             render={<Link href="/contact" />} nativeButton={false}
-            className="hidden h-10 bg-gold px-5 font-semibold text-navy hover:bg-gold/90 md:inline-flex"
+            className="btn-art-primary hidden h-10 bg-gold px-5 font-semibold text-navy hover:bg-gold/90 md:inline-flex"
           >
             Get a Quote
           </Button>

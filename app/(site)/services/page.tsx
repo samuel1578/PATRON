@@ -15,7 +15,7 @@ export default function ServicesPage() {
     <>
       <PageHeader heading={servicesPageContent.heading} intro={servicesPageContent.intro} />
       <ServicesSiteModel poster={<ServicesSitePoster />} />
-      <CtaBand lead={servicesPageContent.ctaLead} />
+      <CtaBand content={servicesPageContent.cta} />
     </>
   )
 }

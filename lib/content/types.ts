@@ -42,6 +42,11 @@ export type Service = {
   title: string
   summary: string
   description: string
+  /**
+   * Exact phrases from `description` that glow for emphasis on /services
+   * (<GlowText>). 3 to 5 words in total per service.
+   */
+  emphasis: readonly string[]
   icon: ServiceIconName
   image: ProjectImage
 }

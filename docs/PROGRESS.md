@@ -416,3 +416,52 @@ The 3.6 KB "gsap" chunk in the initial load is the dynamic-import loader in `lib
 - The values slide in staggered and reset on exit.
 - Dot 2 scrolls the swiper to tiles 3–4 and becomes current.
 - No horizontal overflow.
+
+
+## Step 12: client content revamp (4 Dec 2026)
+
+Spec: STEP-12-CONTENT-REVAMP (build sheet + decisions table). Copy source: `docs/content.md` (updated 4 Dec 2026), now committed to the repo.
+
+**Files**
+- New `app/(site)/about/page.tsx`: navy `PageHeader` with the gold tagline → intro (4 paragraphs, first as a lead; Atiavi crew photo with a clip reveal, 4:5 on mobile, 3:4 on desktop) → Vision & Mission navy band (gold hairline over each label) → Our Commitment on stone → Our Management Team (`id="management"`) → global CTA band. Metadata from content.md §9.
+- New `components/site/about-intro.tsx`: Home's short About intro (one-line H2, lead paragraph, links to `/about` and `/about#management` with gold underlines that draw on hover and focus).
+- New `components/site/commitment-wall.tsx`: the 5 commitments as courses of a block wall in running bond, laying in bottom-up (80 ms stagger) under a gold coping line. Mortar sits on each course, so nothing shows before the blocks arrive. Static under reduced motion.
+- New `components/site/team-card.tsx`: 4:5 portrait frame (photo, or the placeholder: navy fill, logo mark at ~8% opacity, gold initials in Archivo expanded, thin gold frame line, `aria-hidden`), then name (`h3`), title and responsibilities. Future photo alt: "Portrait of {name}, {title}". Grid is 4 / 2 / 1 columns; the CEO card spans 2 columns on desktop only.
+- New `lib/content/team.ts`: `TeamMember` type and the 4 members from content.md §4A.6, all with `photo: null`.
+- New `app/sitemap.ts`: the 5 public pages plus published project pages.
+- `lib/content/site.ts`:
+  - added `aboutPageContent` and the Services-only `servicesPageContent.cta`;
+  - About added to `nav`, the mobile menu and the footer "Pages" column;
+  - Home `about` reshaped to the short intro;
+  - removed the Home `values` and leadership content;
+  - slogan changed to the comma form.
+- `lib/content/services.ts`: titles, summaries and descriptions from content.md §4 verbatim; #5 renamed; icon keys unchanged. Services 7–8 are listed in a `// PENDING CLIENT CONFIRMATION` comment, not built. The contact form options come from `serviceNames`, so they update with it.
+- `components/three/scenes/services-site-model.ts`: for #5, gold corner brackets on every building pulse once after the survey sweep and crane turn. `update` returns true while the pulse runs and renders one more frame when it ends, so no faint bracket stays on screen.
+- `components/site/page-header.tsx`: optional `tagline` prop (gold, Archivo expanded).
+- `components/site/cta-band.tsx`: optional content override, used only on `/services`. Uppercase is applied with CSS, not in the copy.
+- `components/site/reveal.tsx` and `app/globals.css`: new `courses` reveal variant and `.link-draw` underline; the slide-through CSS is removed.
+- `app/(site)/page.tsx`, `app/(site)/services/page.tsx`, `app/layout.tsx`: wired to the new components, content and slogan.
+- **Removed (left unused by this step):**
+  - components: `about-section.tsx`, `leadership-section.tsx`, `rotating-image.tsx`, `slide-through.tsx`;
+  - icon exports: `PlumbLineIcon`, `HelmetIcon`, `KeyIcon`;
+  - images: `public/icons/quality.png`, `reliable.png`, `safety.png`.
+
+**Decisions**
+- Copy is verbatim from content.md. `[CONFIRM]` lines carry a `// CONFIRM` comment in the source; the marker is never rendered (checked against the built HTML).
+- No WebGL on `/about`: motion is clip reveals, the block-wall courses and the card image reveals only.
+- Placeholder frames and real photos share the same fixed 4:5 box, so a photo drops in with no layout shift.
+- "General Contracting" is the Services intro framing, not a card. Civil Engineering & Infrastructure and Building Design & Consultancy are not built.
+
+**Checked**
+- `pnpm tsc --noEmit` and `pnpm build` pass; all 18 routes generated, `/about` static.
+- `grep -ri "Strong Foundation. Strong Future"` finds nothing outside the historical docs, including in `public/` and the built pages.
+- The built `/about` has `id="management"`, no `<canvas>` and no `[CONFIRM]` text.
+
+**/about First Load JS:** about **214 KB gz** (12 JS chunks, 219,121 bytes gzipped). Home is 218 KB and Services 218 KB on the same measure. Next 16 no longer prints First Load JS in the build output, so this was measured by gzipping every `/_next/static/chunks/*.js` file the prerendered `about.html` loads.
+
+**Open items**
+- [ ] CEO's full name (currently "Patron") and all 4 management responsibilities lines (`// CONFIRM`).
+- [ ] Management photos: drop each into `photo` in `lib/content/team.ts` with the alt pattern above.
+- [ ] Services 7–8 (Civil Engineering & Infrastructure, Building Design & Consultancy): build only if the client confirms PATRON offers them.
+- [ ] Remaining `// CONFIRM` copy in `lib/content/site.ts` and `services.ts`.
+- [ ] Not yet checked in a browser: no-CLS and layout at 320 / 768 / 1440 px, nav active state on `/about`, the `#management` anchor from Home and the footer, the sticky Services layout with the longer copy, and the #5 pulse.

@@ -154,7 +154,7 @@ export function ProjectGallery({ images, title }: ProjectGalleryProps) {
                   size="icon"
                   aria-label={previousLabel}
                   onClick={() => setOpenIndex((index) => (index === null ? null : (index - 1 + total) % total))}
-                  className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  className="btn-art-secondary border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
                 >
                   <ChevronLeftIcon className="size-5" aria-hidden="true" />
                 </Button>
@@ -164,7 +164,7 @@ export function ProjectGallery({ images, title }: ProjectGalleryProps) {
                   size="icon"
                   aria-label={nextLabel}
                   onClick={() => setOpenIndex((index) => (index === null ? null : (index + 1) % total))}
-                  className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  className="btn-art-secondary border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
                 >
                   <ChevronRightIcon className="size-5" aria-hidden="true" />
                 </Button>

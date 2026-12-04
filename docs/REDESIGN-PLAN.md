@@ -194,6 +194,7 @@ Rules: motion reveals information or shows building (the brand idea). It never d
 - [x] **9. Contact:** blueprint scene wired to form validity → mobile progress band → SVG map.
 - [x] **10. 404 + admin polish.**
 - [x] **11. QA pass:** Lighthouse mobile ≥ 90 on Home, Projects, Contact; scene budgets (draw calls, triangles, chunk size); reduced motion; low-end gating; keyboard and screen-reader pass; 320px width.
+- [x] **12. Client content revamp (4 Dec 2026):** new `/about` route (About Us + `#management`) with no WebGL; Home About + Leadership replaced by a short About intro; 6 services take the strengthened copy from `docs/content.md` and #5 becomes "Project Management, Supervision & Quality Assurance" (with an inspection pulse in the site-model scene); Services-only closing CTA; slogan becomes "Strong Foundation, Strong Future." everywhere; About added to the nav, mobile menu, footer and `sitemap.ts`. See docs/PROGRESS.md step 12.
 
 ## 7. Open items
 

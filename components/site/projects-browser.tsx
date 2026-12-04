@@ -166,7 +166,7 @@ export function ProjectsBrowser({ projects, categories, mapPoster }: ProjectsBro
               <Button
                 variant="outline"
                 onClick={() => updateFilters({ status: 'all', category: 'all', location: 'all' })}
-                className="border-navy font-semibold text-navy hover:bg-navy hover:text-white"
+                className="btn-art-secondary border-navy font-semibold text-navy hover:bg-navy hover:text-white"
               >
                 {clearLabel}
               </Button>

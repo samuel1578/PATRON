@@ -62,7 +62,7 @@ export function Hero() {
           <Button
             render={<Link href="/contact" />}
             nativeButton={false}
-            className="h-12 bg-gold px-6 text-base font-semibold text-navy hover:bg-gold/90"
+            className="btn-art-primary h-12 bg-gold px-6 text-base font-semibold text-navy hover:bg-gold/90"
           >
             {hero.primaryLabel}
           </Button>
@@ -70,7 +70,7 @@ export function Hero() {
             render={<Link href="/projects" />}
             nativeButton={false}
             variant="outline"
-            className="h-12 border-white/50 bg-transparent px-6 text-base font-semibold text-white hover:bg-white/10 hover:text-white"
+            className="btn-art-secondary h-12 border-white/50 bg-transparent px-6 text-base font-semibold text-white hover:bg-white/10 hover:text-white"
           >
             {hero.secondaryLabel}
           </Button>

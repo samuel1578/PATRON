@@ -47,7 +47,7 @@ export function ProjectTitleBlock({ facts }: ProjectTitleBlockProps) {
         <Button
           render={<Link href="/contact" />}
           nativeButton={false}
-          className="h-12 w-full bg-gold text-base font-semibold text-navy hover:bg-gold/90"
+          className="btn-art-primary h-12 w-full bg-gold text-base font-semibold text-navy hover:bg-gold/90"
         >
           {detail.ctaLabel}
         </Button>

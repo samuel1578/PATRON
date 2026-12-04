@@ -101,7 +101,7 @@ export function ContactForm({ forceFail = false, onStage, onSuccess }: ContactFo
           {contactPageContent.successHeading}
         </h2>
         <p className="leading-relaxed text-muted-foreground">{contactPageContent.successText}</p>
-        <Button variant="outline" onClick={startAnotherRequest} className="border-navy font-semibold text-navy hover:bg-navy hover:text-white">
+        <Button variant="outline" onClick={startAnotherRequest} className="btn-art-secondary border-navy font-semibold text-navy hover:bg-navy hover:text-white">
           {contactPageContent.sendAnotherLabel}
         </Button>
       </div>
@@ -234,7 +234,7 @@ export function ContactForm({ forceFail = false, onStage, onSuccess }: ContactFo
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 bg-navy px-8 text-base font-semibold text-white hover:bg-navy/90"
+          className="btn-art-primary h-12 bg-navy px-8 text-base font-semibold text-white hover:bg-navy/90"
         >
           {isSubmitting ? (
             <>

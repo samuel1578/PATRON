@@ -30,8 +30,9 @@ import { SITE_STOPS, type SiteModelName } from '@/components/three/scenes/servic
  * so changes glide.
  *
  * - The active building rises out of its blueprint outline; the outline turns gold.
- * - Project Management raises every building at once, sweeps a gold survey
- *   line and turns the crane.
+ * - Project Management (with supervision & QA) raises every building at
+ *   once, sweeps a gold survey line, turns the crane, and on arrival gives
+ *   one gold "inspection" pulse on the corners of every building.
  * - Renovation & Extensions slides an extension onto the house.
  * - The camera blends between per-service framings (partition of unity, so
  *   in-between positions are smooth).
@@ -41,7 +42,7 @@ import { SITE_STOPS, type SiteModelName } from '@/components/three/scenes/servic
  * extension by `uExtension`, so no per-building meshes are needed.
  *
  * Draw calls: plot, survey grid, buildings, outlines, extension outline,
- * crane (instanced), sweep line = 7.
+ * crane (instanced), sweep line, inspection brackets = 8.
  */
 
 const MODEL_IDS: Record<SiteModelName, number> = {
@@ -59,6 +60,40 @@ const SOLID_LIFT = 0.02
 /** Framing radii are padded so neighbours and the crane give context. */
 const FRAME_PAD = 1.45
 const PLOT = { width: 40, depth: 30, grid: 4 }
+/** Inspection pulse: seconds, and how far Project Management must settle to fire / re-arm it. */
+const INSPECTION = { duration: 1.4, fire: 0.95, rearm: 0.5 }
+
+/** Corner brackets (3 short legs per corner, top and bottom) around each outline's bounding box. */
+function cornerBrackets(outlines: readonly { segments: readonly Segment[] }[]): Segment[] {
+  const brackets: Segment[] = []
+  for (const { segments } of outlines) {
+    const min = [Infinity, Infinity, Infinity]
+    const max = [-Infinity, -Infinity, -Infinity]
+    for (const segment of segments) {
+      for (const point of segment) {
+        for (let axis = 0; axis < 3; axis += 1) {
+          min[axis] = Math.min(min[axis] ?? Infinity, point[axis] ?? 0)
+          max[axis] = Math.max(max[axis] ?? -Infinity, point[axis] ?? 0)
+        }
+      }
+    }
+    const [x0 = 0, y0 = 0, z0 = 0] = min
+    const [x1 = 0, y1 = 0, z1 = 0] = max
+    const pad = 0.2
+    const leg = Math.min(1.2, (x1 - x0) * 0.25, (z1 - z0) * 0.25, (y1 - y0) * 0.25)
+    for (const x of [x0 - pad, x1 + pad]) {
+      for (const z of [z0 - pad, z1 + pad]) {
+        const sx = x < x1 ? 1 : -1
+        const sz = z < z1 ? 1 : -1
+        for (const y of [y0, y1 + pad]) {
+          const sy = y > y0 ? -1 : 1
+          brackets.push([[x, y, z], [x + sx * leg, y, z]], [[x, y, z], [x, y, z + sz * leg]], [[x, y, z], [x, y + sy * leg, z]])
+        }
+      }
+    }
+  }
+  return brackets
+}
 
 function tri(value: number): number {
   return Math.max(0, 1 - Math.abs(value))
@@ -181,7 +216,37 @@ export const mount = defineScene(({ scene, camera }) => {
   scene.add(sweep.object)
   owned.push(sweep)
 
+  // Inspection brackets (Project Management, Supervision & QA): hidden until the pulse.
+  const inspectionMaterial = new LineBasicMaterial({ color: PALETTE.gold, transparent: true, opacity: 0, depthTest: false })
+  const inspection = createLineSet(
+    cornerBrackets(outlines.filter(({ id }) => id !== BUILDING_ID.extension && id !== BUILDING_ID.landscape)),
+    inspectionMaterial,
+  )
+  inspection.object.position.y = SOLID_LIFT
+  inspection.object.renderOrder = 1
+  inspection.object.visible = false
+  scene.add(inspection.object)
+  owned.push(inspection, inspectionMaterial)
+
   let shown = Number.NaN
+  let pulseStart = Number.NaN
+  let pulseArmed = true
+
+  /** One brief pulse each time Project Management settles in; returns true while a frame is needed. */
+  function pulse(elapsed: number): boolean {
+    const management = tri(shown - PROJECT_MANAGEMENT)
+    if (management < INSPECTION.rearm) pulseArmed = true
+    if (pulseArmed && management >= INSPECTION.fire) {
+      pulseArmed = false
+      pulseStart = elapsed
+    }
+    const t = (elapsed - pulseStart) / INSPECTION.duration
+    const running = t >= 0 && t < 1
+    const changed = running || inspection.object.visible // one more frame to hide it
+    inspection.object.visible = running
+    inspectionMaterial.opacity = running ? Math.sin(Math.PI * t) : 0
+    return changed
+  }
 
   function apply(position: number): void {
     const weights = SITE_STOPS.map((_, index) => tri(position - index))
@@ -246,15 +311,16 @@ export const mount = defineScene(({ scene, camera }) => {
   }
 
   return {
-    update(progress, delta) {
+    update(progress, delta, elapsed) {
       const goal = MathUtils.clamp(progress, 0, 1) * (SITE_STOPS.length - 1)
       shown = Number.isNaN(shown) ? goal : shown + (goal - shown) * (1 - Math.exp(-delta * 3.5))
       if (Math.abs(goal - shown) < 0.002) shown = goal
       apply(shown)
-      return shown !== goal
+      const pulsing = pulse(elapsed)
+      return shown !== goal || pulsing
     },
     dispose() {
-      scene.remove(plot, grid.object, buildings, edges, extensionOutline.object, crane, sweep.object)
+      scene.remove(plot, grid.object, buildings, edges, extensionOutline.object, crane, sweep.object, inspection.object)
       craneMesh.dispose()
       owned.forEach((item) => item.dispose())
     },

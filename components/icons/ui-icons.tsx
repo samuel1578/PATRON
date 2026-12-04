@@ -207,36 +207,3 @@ export function SpinnerIcon(props: IconProps) {
     </IconBase>
   )
 }
-
-/* Value icons (home About section). */
-
-/** Quality: a plumb line hanging true. */
-export function PlumbLineIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <path d="M5 3.5h14M12 3.5v10" />
-      <path d="M12 13.5l3 3.25-3 3.75-3-3.75Z" />
-    </IconBase>
-  )
-}
-
-/** Safety: a site helmet. */
-export function HelmetIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <path d="M3.5 17.5h17" />
-      <path d="M5.5 17.5V15a6.5 6.5 0 0 1 13 0v2.5" />
-      <path d="M10 9v4M14 9v4" />
-    </IconBase>
-  )
-}
-
-/** Reliability: handover key. */
-export function KeyIcon(props: IconProps) {
-  return (
-    <IconBase {...props}>
-      <circle cx="7.5" cy="8.5" r="3.5" />
-      <path d="M10 11l9.5 9.5M15.5 16.5l2-2M17.5 18.5l2-2" />
-    </IconBase>
-  )
-}

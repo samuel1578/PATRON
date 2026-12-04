@@ -16,20 +16,20 @@ export default function NotFound() {
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">{notFoundContent.text}</p>
         <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-          <Button render={<Link href="/" />} nativeButton={false} className="h-11 bg-navy px-6 font-semibold text-white hover:bg-navy/90">
+          <Button render={<Link href="/" />} nativeButton={false} className="btn-art-primary h-11 bg-navy px-6 font-semibold text-white hover:bg-navy/90">
             {notFoundContent.homeLabel}
           </Button>
           <Button
             render={<Link href="/projects" />} nativeButton={false}
             variant="outline"
-            className="h-11 border-navy px-6 font-semibold text-navy hover:bg-navy hover:text-white"
+            className="btn-art-secondary h-11 border-navy px-6 font-semibold text-navy hover:bg-navy hover:text-white"
           >
             {notFoundContent.projectsLabel}
           </Button>
           <Button
             render={<Link href="/contact" />} nativeButton={false}
             variant="outline"
-            className="h-11 border-navy px-6 font-semibold text-navy hover:bg-navy hover:text-white"
+            className="btn-art-secondary h-11 border-navy px-6 font-semibold text-navy hover:bg-navy hover:text-white"
           >
             {notFoundContent.contactLabel}
           </Button>

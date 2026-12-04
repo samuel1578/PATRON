@@ -5,6 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* Light-only site: stops forced dark modes (Samsung Internet, Chrome Auto
+     Dark) from recolouring the brand palette. Pairs with the color-scheme
+     meta set in app/layout.tsx. */
+  color-scheme: only light;
   --background: #ffffff;
   --foreground: #172b4d;
   --card: #ffffff;
@@ -66,6 +70,7 @@
   --color-concrete: var(--concrete);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sketch: var(--font-cabin-sketch), var(--font-archivo), ui-sans-serif, sans-serif;
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -89,6 +94,11 @@
     outline: 2px solid var(--navy);
     outline-offset: 2px;
     box-shadow: 0 0 0 4px var(--gold);
+  }
+
+  /* Mouse/touch focus never shows the keyboard ring. */
+  :focus:not(:focus-visible) {
+    outline: none;
   }
 }
 
@@ -213,9 +223,23 @@
     animation: hero-setting-out var(--duration-hero) var(--ease-standard) 450ms both;
   }
 
+  /* GSAP-driven sections (lib/motion/use-section-motion.ts): elements whose
+     start state is visible on first paint stay hidden until GSAP has set that
+     state. Failsafe: the hold ends by itself after 1.5 s (step-end), so a
+     slow or failed script can never leave content invisible. */
+  [data-motion-hold] {
+    animation: motion-hold 1.5s step-end both;
+  }
+
   /* Pulses once when its Reveal ancestor enters. */
   [data-revealed] .pulse-once {
     animation: pulse-once 900ms var(--ease-standard) 600ms 1 both;
+  }
+}
+
+@keyframes motion-hold {
+  from {
+    opacity: 0;
   }
 }
 
@@ -323,6 +347,26 @@
   }
 }
 
+/* Page header H1 line masks (SplitText, components/site/page-header-motion.tsx):
+   room below the tight 1.05 leading so descenders are not clipped mid-rise. */
+.header-line-mask {
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+/* Text link with a gold underline that draws in from the left on hover/focus. */
+.link-draw {
+  background-image: linear-gradient(var(--gold), var(--gold)), linear-gradient(color-mix(in srgb, var(--navy) 20%, transparent), color-mix(in srgb, var(--navy) 20%, transparent));
+  background-position: left bottom 0.35rem, left bottom 0.35rem;
+  background-repeat: no-repeat;
+  background-size: 0% 2px, 100% 1px;
+  transition: background-size var(--duration-ui) var(--ease-standard);
+}
+
+.link-draw:is(:hover, :focus-visible) {
+  background-size: 100% 2px, 100% 1px;
+}
+
 /* Line work used by `draw` reveals; final state (drawn) is the default. */
 .draw-path {
   stroke-dasharray: 1;
@@ -356,37 +400,7 @@
   }
 }
 
-/*
- * Two-way slide (components/site/slide-through.tsx). The final state is the
- * default; the hidden states exist only when JS runs and motion is welcome.
- * Transform and opacity only.
- */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-slide] {
-    --slide-distance: 4rem;
-    transition:
-      opacity 700ms var(--ease-standard) var(--slide-delay, 0ms),
-      translate 800ms var(--ease-standard) var(--slide-delay, 0ms);
-  }
-
-  @media (max-width: 767px) {
-    [data-slide] {
-      --slide-distance: 2.5rem;
-    }
-  }
-
-  [data-slide='reset'] {
-    opacity: 0;
-    translate: calc(var(--slide-dir, -1) * var(--slide-distance)) 0;
-    transition: none;
-  }
-
-  [data-slide='out'] {
-    opacity: 0;
-    translate: calc(var(--slide-dir, -1) * -1 * var(--slide-distance)) 0;
-    transition-delay: 0ms;
-  }
-
   /* Scroll cue before the pinned build sequence: the dot travels down the track. */
   .scroll-cue-dot {
     animation: scroll-cue 1.6s var(--ease-standard) infinite;
@@ -685,4 +699,58 @@
   to {
     stroke-dashoffset: -100;
   }
+}
+
+/*
+ * Button artwork overlays (public site only).
+ * - Primary (filled gold or navy): public/buttonsvg-1.svg as an image. Its
+ *   navy hairlines read on gold buttons, its gold contours on navy ones.
+ * - Secondary (outline): public/buttonsvg-2.svg (kente line pattern) as a
+ *   mask filled with currentColor, so it follows the text colour: navy on
+ *   light outline buttons, white on navy bands and on the navy hover fill.
+ * The overlay sits between the button's background and its label
+ * (isolation + z-index -1), never intercepts clicks, and drifts slightly on
+ * hover/focus (static under reduced motion via the global rule).
+ */
+.btn-art-primary,
+.btn-art-secondary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn-art-primary::before,
+.btn-art-secondary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition:
+    background-position 700ms var(--ease-standard),
+    mask-position 700ms var(--ease-standard),
+    opacity var(--duration-ui) var(--ease-standard);
+}
+
+.btn-art-primary::before {
+  background: url('/buttonsvg-1.svg') 50% 55% / 820px auto no-repeat;
+  opacity: 0.9;
+}
+
+.btn-art-primary:is(:hover, :focus-visible)::before {
+  background-position: calc(50% + 28px) 45%;
+  opacity: 1;
+}
+
+.btn-art-secondary::before {
+  background-color: currentColor;
+  -webkit-mask: url('/buttonsvg-2.svg') 0 50% / 390px 156px repeat;
+  mask: url('/buttonsvg-2.svg') 0 50% / 390px 156px repeat;
+  opacity: 0.2;
+}
+
+.btn-art-secondary:is(:hover, :focus-visible)::before {
+  -webkit-mask-position: 20px 50%;
+  mask-position: 26px 50%;
+  opacity: 0.3;
 }

@@ -187,7 +187,7 @@ export function MenuModal({ id, state, origin, pathname, onClose, dialogRef, clo
               <Link
                 href={menuContent.ctaHref}
                 onClick={onClose}
-                className="pm-cta group flex h-14 items-center justify-center gap-3 rounded-full px-6 font-heading text-lg font-bold text-[#071F42] outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#071F42]"
+                className="pm-cta btn-art-primary group flex h-14 items-center justify-center gap-3 rounded-full px-6 font-heading text-lg font-bold text-[#071F42] outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#071F42]"
               >
                 <MenuIcon name="quote" strokeWidth={1.9} className="size-6" />
                 {menuContent.ctaLabel}

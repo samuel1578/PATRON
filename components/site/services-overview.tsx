@@ -34,7 +34,7 @@ export function ServicesOverview() {
             render={<Link href="/services" />}
             nativeButton={false}
             variant="outline"
-            className="h-11 self-start border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white md:self-auto"
+            className="btn-art-secondary h-11 self-start border-navy px-5 font-semibold text-navy hover:bg-navy hover:text-white md:self-auto"
           >
             {copy.linkLabel}
           </Button>

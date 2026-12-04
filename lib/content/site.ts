@@ -1,7 +1,7 @@
 export const brand = {
   legalName: 'PATRON Construction Company Ltd.',
   shortName: 'PATRON',
-  tagline: 'Strong Foundation. Strong Future.',
+  tagline: 'Strong Foundation, Strong Future.',
   domain: 'patronconstructiongh.com',
   location: 'Accra, Ghana',
   logoAlt: 'PATRON Construction Company Ltd. logo',
@@ -27,6 +27,7 @@ export const contact = {
 
 export const navItems = [
   { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
   { label: 'Services', href: '/services' },
   { label: 'Projects', href: '/projects' },
   { label: 'Contact', href: '/contact' },
@@ -43,7 +44,7 @@ export const menuContent = {
   closeLabel: 'Close menu',
   items: [
     { label: 'Home', href: '/', icon: 'home' },
-    { label: 'About Us', href: '/#about', icon: 'team' },
+    { label: 'About Us', href: '/about', icon: 'team' },
     { label: 'Our Services', href: '/services', icon: 'hardhat' },
     { label: 'Our Projects', href: '/projects', icon: 'building' },
     { label: 'Contact Us', href: '/contact', icon: 'envelope' },
@@ -86,27 +87,14 @@ export const homeContent = {
     { value: 3, suffix: '', label: 'Regions: Greater Accra, Ashanti and Volta' },
     { value: 2, suffix: '', label: 'Sectors: Residential and Commercial' },
   ],
+  // content.md §3.3: short intro; the full About content lives on /about.
   about: {
     eyebrow: 'About Us',
-    heading: 'A builder you can trust from foundation to finish.',
-    paragraphs: [
-      'PATRON Construction Company Ltd. is an Accra-based building contractor with more than 20 years of experience. We build residential and commercial projects, from apartments and hotels to factories and school facilities.',
-      'Our founder leads every project as main contractor, supported by a hands-on team that manages each site from setting out to handover. We are now building a new office in Dodowa as we continue to grow.',
-      'Our promise is in our name and our tagline: strong foundations, built properly, for a strong future.',
-    ],
-    values: [
-      { title: 'Quality', text: 'We build to last, using the right materials and proven methods on every site.' },
-      { title: 'Safety', text: 'Our crews work in proper protective gear on every site.' },
-      { title: 'Reliability', text: 'We keep clients informed and deliver what we promise.' },
-    ],
-  },
-  leadership: {
-    heading: 'Our team',
-    members: [
-      { name: 'Patron', role: 'Chief Executive Officer & Main Contractor', initials: 'P' },
-      { name: 'Peter Aziku', role: 'Project Manager', initials: 'PA' },
-      { name: 'Anthony Aziku', role: 'Project Supervisor', initials: 'AA' },
-      { name: 'John Aziku', role: 'Accountant & Secretary', initials: 'JA' },
+    heading: 'Built on quality, managed with professionalism.',
+    text: 'PATRON Construction Company Ltd. is a construction company committed to delivering quality construction solutions through professionalism, technical excellence and dependable project execution.',
+    links: [
+      { label: 'About PATRON', href: '/about' },
+      { label: 'Meet our management team', href: '/about#management' },
     ],
   },
   services: {
@@ -144,15 +132,60 @@ export const homeContent = {
   },
 } as const
 
+/** content.md §4A: client-supplied copy (4 Dec 2026), verbatim. */
+export const aboutPageContent = {
+  heading: 'About PATRON Construction Company Ltd.',
+  tagline: brand.tagline,
+  intro: [
+    'PATRON Construction Company Ltd. is a construction company committed to delivering quality construction solutions through professionalism, technical excellence and dependable project execution.',
+    'With a strong foundation in the construction industry, we are dedicated to building lasting relationships with our clients by delivering projects that reflect quality workmanship, reliability, safety and attention to detail.',
+    'Our approach is centred on understanding our clients’ needs, maintaining high construction standards and ensuring that every project is managed with professionalism and accountability.',
+    'At PATRON Construction Company Ltd., we believe that successful construction goes beyond putting structures together. It is about building trust, creating value and delivering lasting results.',
+  ],
+  introImage: {
+    src: '/images/projects/atiavi-shs-04-reinforcement-crew.jpg',
+    alt: 'Three PATRON workers in helmets and vests setting steel reinforcement',
+  },
+  vision: {
+    heading: 'Our Vision',
+    text: 'To become a recognised and trusted construction company, distinguished by excellence, innovation, integrity and quality project delivery.',
+  },
+  mission: {
+    heading: 'Our Mission',
+    text: 'To deliver dependable construction services through professional management, skilled workmanship and an unwavering commitment to quality, safety and client satisfaction.',
+  },
+  commitment: {
+    heading: 'Our Commitment',
+    items: [
+      'Quality construction and workmanship.',
+      'Professional project management and supervision.',
+      'Client satisfaction and reliable service delivery.',
+      'Safety, accountability and attention to detail.',
+      'Building sustainable and lasting structures.',
+    ],
+  },
+  management: {
+    heading: 'Our Management Team',
+    intro: 'The people who lead every PATRON project, from planning to handover.',
+  },
+} as const
+
 export const servicesPageContent = {
   heading: 'Our Services',
-  intro: 'PATRON delivers residential and commercial construction across Ghana, managed end to end by our own team.',
+  // content.md §4: "General Contracting" is the framing for the page, not a card.
+  intro:
+    'As a general contractor, PATRON Construction Company Ltd. takes full responsibility for delivering your project, from planning and setting out to construction, supervision and handover. Our services cover residential, commercial, institutional and industrial work, all managed by our own team.',
   siteModel: {
     // CONFIRM: accessible description of the 3D site model / poster (not visible text).
     sceneLabel:
       'Illustration of a building site with a house, a hotel tower, a school block and a factory shed under a tower crane. The service you are reading is highlighted.',
   },
-  ctaLead: 'Have a project in one of these sectors?', // CONFIRM: plan §4.2 #5 contextual line for the CTA band.
+  // content.md §4 "Services closing CTA" (Services page only). The heading is
+  // uppercased with CSS; the source text stays sentence case.
+  cta: {
+    heading: 'Let’s build something exceptional.',
+    text: 'Partner with PATRON Construction Company Ltd. for reliable construction solutions, professional project management and quality delivery.',
+  },
 } as const
 
 export const projectsPageContent = {
@@ -248,12 +281,17 @@ export const seoContent = {
   home: {
     title: 'PATRON Construction Company Ltd. — Building Contractor in Accra, Ghana',
     description:
-      'Residential and commercial construction across Ghana for over 20 years. Hotels, apartments, factories and schools. Strong Foundation. Strong Future.',
+      'Residential and commercial construction across Ghana for over 20 years. Hotels, apartments, factories and schools. Strong Foundation, Strong Future.',
+  },
+  about: {
+    title: 'About Us — PATRON Construction Company Ltd.',
+    description:
+      'PATRON Construction Company Ltd.: our vision, mission, commitment and management team. Strong Foundation, Strong Future.',
   },
   services: {
     title: 'Construction Services — PATRON Construction Company Ltd.',
     description:
-      'Residential, commercial, institutional and industrial construction, project management and renovation in Ghana.',
+      'General contracting in Ghana: residential, commercial, institutional and industrial construction, project management, supervision and quality assurance, and renovation.',
   },
   projects: {
     title: 'Our Projects — PATRON Construction Company Ltd.',

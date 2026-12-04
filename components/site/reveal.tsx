@@ -21,7 +21,7 @@ type RevealProps = {
   children: ReactNode
   className?: string
   /** Wrapper element; use 'li' inside lists. */
-  as?: 'div' | 'li'
+  as?: 'div' | 'li' | 'ul'
   variant?: RevealVariant
   /** Delay in ms; use `staggerDelay()` from lib/motion/tokens for lists. */
   delay?: number
@@ -30,7 +30,7 @@ type RevealProps = {
 }
 
 export function Reveal({ children, className, as: Tag = 'div', variant = 'rise', delay = 0, threshold = 0.15 }: RevealProps) {
-  const ref = useRef<HTMLDivElement & HTMLLIElement>(null)
+  const ref = useRef<HTMLDivElement & HTMLLIElement & HTMLUListElement>(null)
 
   useEffect(() => {
     const element = ref.current

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Reveal } from '@/components/site/reveal'
 import { Button } from '@/components/ui/button'
 import { contact, ctaBand } from '@/lib/content/site'
+import { cn } from '@/lib/utils'
 
 /* A faint front elevation, drawn like a blueprint sheet (viewBox units). */
 const FLOORS = [60, 120, 180]
@@ -23,11 +24,17 @@ const ELEVATION_PATHS: string[] = [
  * heading; its lines draw in when the band enters. Shared by every page.
  */
 type CtaBandProps = {
-  /** Optional contextual line above the heading (e.g. on /services). */
-  lead?: string
+  /**
+   * Page-specific heading and text in place of the global band copy (step 12:
+   * /services only). Its heading is set in uppercase by CSS.
+   */
+  content?: { heading: string; text: string }
 }
 
-export function CtaBand({ lead }: CtaBandProps = {}) {
+export function CtaBand({ content }: CtaBandProps = {}) {
+  const heading = content?.heading ?? ctaBand.heading
+  const text = content?.text ?? ctaBand.text
+
   return (
     <section aria-labelledby="cta-heading" className="relative overflow-hidden bg-navy text-white">
       <Reveal variant="draw" className="pointer-events-none absolute inset-y-0 right-0 w-full max-w-3xl opacity-25 md:w-2/3" threshold={0.3}>
@@ -53,17 +60,22 @@ export function CtaBand({ lead }: CtaBandProps = {}) {
       </Reveal>
       <div className="relative mx-auto flex max-w-7xl flex-col gap-8 px-4 py-20 md:flex-row md:items-center md:justify-between md:px-8 md:py-24">
         <div className="max-w-2xl space-y-4">
-          {lead ? <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gold">{lead}</p> : null}
-          <h2 id="cta-heading" className="font-expanded text-4xl font-extrabold tracking-tight text-balance md:text-5xl">
-            {ctaBand.heading}
+          <h2
+            id="cta-heading"
+            className={cn(
+              'font-expanded text-4xl font-extrabold tracking-tight text-balance md:text-5xl',
+              content && 'uppercase tracking-[0.02em]',
+            )}
+          >
+            {heading}
           </h2>
-          <p className="text-lg leading-relaxed text-white/85">{ctaBand.text}</p>
+          <p className="text-lg leading-relaxed text-white/85">{text}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button
             render={<Link href="/contact" />}
             nativeButton={false}
-            className="h-12 bg-gold px-6 text-base font-semibold text-navy hover:bg-gold/90"
+            className="btn-art-primary h-12 bg-gold px-6 text-base font-semibold text-navy hover:bg-gold/90"
           >
             {ctaBand.quoteLabel}
           </Button>
@@ -71,7 +83,7 @@ export function CtaBand({ lead }: CtaBandProps = {}) {
             render={<a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" />}
             nativeButton={false}
             variant="outline"
-            className="h-12 border-white/40 bg-transparent px-6 text-base font-semibold text-white hover:bg-white/10 hover:text-white"
+            className="btn-art-secondary h-12 border-white/40 bg-transparent px-6 text-base font-semibold text-white hover:bg-white/10 hover:text-white"
           >
             {ctaBand.whatsappLabel}
           </Button>
